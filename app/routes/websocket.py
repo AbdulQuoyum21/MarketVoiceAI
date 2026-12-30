@@ -2,7 +2,7 @@ import json
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from app.services.ai_service import generate_local_response
+from app.services.ai_service import generate_ai_response, generate_local_response
 
 router = APIRouter()
 
@@ -42,7 +42,7 @@ async def voice_websocket(websocket: WebSocket):
                     print(f"Customer said: {caller_text}")
 
                     # Generate a local response
-                    ai_response = generate_local_response(caller_text)
+                    ai_response = generate_ai_response(caller_text)
 
                     print(f"OjaVoice AI: {ai_response}")
 
