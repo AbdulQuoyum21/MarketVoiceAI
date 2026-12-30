@@ -1,76 +1,62 @@
 import os
+from collections.abc import AsyncGenerator
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
 # Load environment variables
 load_dotenv()
 
-# Get the API key
-api_key = os.getenv("OPENAI_API_KEY")
+# Get the Gemini API key
+api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
-    raise ValueError("OpenAI API key was not found.")
+    raise ValueError("GEMINI_API_KEY was not found in your .env file.")
 
-# Create the OpenAI client
-client = OpenAI(api_key=api_key)
+# Create the Google Gen AI client
+client = genai.Client(api_key=api_key)
+
+SYSTEM_INSTRUCTION = (
+    "You are OjaVoice AI, a concise, helpful voice-powered business assistant "
+    "for small business owners in Nigeria. "
+    "You help the owner log sales, track expenses, and manage inventory. "
+    "Reply in 1 to 2 short, natural spoken sentences. "
+    "Do not use markdown, bullet points, asterisks, or emojis. "
+    "Never invent product prices or stock quantities."
+)
 
 
-def test_openai_connection():
-    """Check whether the OpenAI API connection works."""
-    models = client.models.list()
+def test_gemini_connection() -> int:
+    """Check whether the Gemini API connection works."""
+    return len(list(client.models.list()))
 
-    return len(models.data)
-def generate_ai_response(user_message: str):
-    """Generate an AI response to a customer's message."""
 
-    response = client.responses.create(
-        model="gpt-4o-mini",
-        instructions=(
-            "You are OjaVoice AI, a friendly voice-powered "
-            "business assistant for African small businesses. "
-            "Speak naturally, keep responses short, and be helpful. "
-            "Never invent product prices or stock availability."
+async def stream_ai_response(user_message: str) -> AsyncGenerator[str, None]:
+    """Stream Gemini response chunks asynchronously for Twilio ConversationRelay."""
+    stream = await client.aio.models.generate_content_stream(
+        model="gemini-2.5-flash",
+        contents=user_message,
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_INSTRUCTION,
+            temperature=0.3,
         ),
-        input=user_message
     )
 
-    return response.output_text
-def generate_local_response(user_message: str):
-    """Generate a temporary response without using an external AI API."""
+    async for chunk in stream:
+        if chunk.text:
+            yield chunk.text
 
-    message = user_message.lower().strip()
 
-    if any(word in message for word in ["hello", "hi", "hey"]):
-        return (
-            "Welcome to OjaVoice AI! "
-            "How can I help you with your shopping today?"
-        )
+def generate_ai_response(user_message: str) -> str:
+    """Non-streaming fallback for quick local testing."""
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=user_message,
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_INSTRUCTION,
+            temperature=0.3,
+        ),
+    )
 
-    elif "help" in message:
-        return (
-            "I can help you check product availability, "
-            "ask about prices, place orders, and track purchases."
-        )
-
-    elif "price" in message:
-        return (
-            "Which product would you like to know the price of?"
-        )
-
-    elif "stock" in message or "available" in message:
-        return (
-            "Which product would you like me to check?"
-        )
-
-    elif "order" in message:
-        return (
-            "I can help you place an order. "
-            "Which product would you like to buy?"
-        )
-
-    else:
-        return (
-            "I'm here to help with shopping and orders. "
-            "Could you please tell me what you need?"
-        )
+    return response.text
