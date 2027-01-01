@@ -1,4 +1,5 @@
 
+from contextlib import asynccontextmanager
 import os
 import sys
 
@@ -10,6 +11,8 @@ from twilio.jwt.access_token import AccessToken
 from twilio.jwt.access_token.grants import VoiceGrant
 from fastapi import FastAPI
 from pathlib import Path
+from app.database.connection import Base, engine
+from app.database.seed import seed_products
 from app.routes.voice import router as voice_router
 from app.routes.websocket import router as websocket_router
 
@@ -21,6 +24,12 @@ if str(PROJECT_ROOT) not in sys.path:
 from app.routes.home import router as home_router  # type: ignore[reportMissingImports]
 
 load_dotenv()
+  
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    seed_products()
+    yield
 # Create FastAPI application
 app = FastAPI(
     title="OjaVoice AI",

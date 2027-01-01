@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from app.services.inventory_service import check_stock, get_low_stock_items, update_stock
+
 # Load environment variables
 load_dotenv()
 
@@ -40,6 +42,7 @@ async def stream_ai_response(user_message: str) -> AsyncGenerator[str, None]:
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM_INSTRUCTION,
             temperature=0.3,
+            tools=[check_stock, get_low_stock_items, update_stock],
         ),
     )
 

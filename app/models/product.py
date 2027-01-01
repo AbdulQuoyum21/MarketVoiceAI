@@ -18,6 +18,6 @@ class Product(Base):
 
     unit_price = Column(Float, nullable=False)
 
-    cost_price = Column(Float, nullable=True)
+    stock_price = Column(Float, nullable=True)
 
     low_stock_threshold = Column(Float, default=5, nullable=False)

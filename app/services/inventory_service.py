@@ -1,13 +1,15 @@
-
 import json
 
 from app.database.connection import SessionLocal
 from app.models import Product, InventoryLog
 
 
-def find_product(db, item_name: str):
-    """
-    Find a product using its name or spoken aliases.
+def find_product(db, item_name: str) -> dict:
+    """Find a product in the database using its name or spoken aliases.
+
+    Args:
+        db: An active SQLAlchemy database session.
+        item_name: The product name or spoken alias to search for.
     """
 
     search_name = item_name.strip().lower()
@@ -50,9 +52,11 @@ def find_product(db, item_name: str):
     }
 
 
-def check_stock(item_name: str):
-    """
-    Find a product and return its current inventory information.
+def check_stock(item_name: str) -> dict:
+    """Find a product and return its current inventory information, price, and stock status.
+
+    Args:
+        item_name: The name or spoken alias of the product to check.
     """
 
     db = SessionLocal()
@@ -80,10 +84,11 @@ def check_stock(item_name: str):
         db.close()
 
 
-def get_low_stock_items():
-    """
-    Return all products whose stock has reached
-    or fallen below their low-stock threshold.
+def get_low_stock_items() -> list[dict]:
+    """Return all products whose stock has reached or fallen below their low-stock threshold.
+
+    Returns:
+        A list of dictionaries containing each low-stock product's name, quantity, unit, and threshold.
     """
 
     db = SessionLocal()
@@ -107,14 +112,20 @@ def get_low_stock_items():
         db.close()
 
 
-def update_stock(item_name: str, quantity: float, action: str):
-    """
-    Add or remove stock and record the transaction.
+def update_stock(item_name: str, quantity: float, action: str) -> dict:
+    """Add or remove stock for a product and record the transaction in the inventory log.
+
+    Args:
+        item_name: The name or spoken alias of the product to update.
+        quantity: Positive number of units to add or remove.
+        action: Must be either 'add' or 'remove'.
     """
 
     db = SessionLocal()
 
     try:
+        action = action.strip().lower()
+
         # Validate the quantity
         if quantity <= 0:
             return {
@@ -156,7 +167,7 @@ def update_stock(item_name: str, quantity: float, action: str):
 
         # Update product stock
         product.stock_qty += change_qty
-
+        product.stock_price += change_qty * product.unit_price
         # Record the stock movement
         log = InventoryLog(
             product_id=product.id,

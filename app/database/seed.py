@@ -1,16 +1,18 @@
 
-from app.database.connection import SessionLocal
-from app.models import Product
+from app.database.connection  import engine
 
+from app.database.connection import Base, SessionLocal
+from app.models import Product, InventoryLog
 
+Base.metadata.create_all(bind=engine)
 products = [
-    {
+       {
         "name": "rice 50kg",
         "aliases": '["bag of rice", "50kg rice", "rice"]',
         "unit": "bag",
         "stock_qty": 25,
         "unit_price": 85000,
-        "cost_price": 78000,
+        "stock_price": 2125000,
         "low_stock_threshold": 5
     },
     {
@@ -19,7 +21,7 @@ products = [
         "unit": "bag",
         "stock_qty": 18,
         "unit_price": 65000,
-        "cost_price": 59000,
+        "stock_price": 1170000,
         "low_stock_threshold": 4
     },
     {
@@ -28,7 +30,7 @@ products = [
         "unit": "paint",
         "stock_qty": 40,
         "unit_price": 3500,
-        "cost_price": 3000,
+        "stock_price": 140000,
         "low_stock_threshold": 8
     },
     {
@@ -37,7 +39,7 @@ products = [
         "unit": "litre",
         "stock_qty": 30,
         "unit_price": 2500,
-        "cost_price": 2100,
+        "stock_price": 75000,
         "low_stock_threshold": 5
     },
     {
@@ -46,7 +48,7 @@ products = [
         "unit": "litre",
         "stock_qty": 20,
         "unit_price": 2200,
-        "cost_price": 1800,
+        "stock_price": 44000,
         "low_stock_threshold": 5
     },
     {
@@ -55,7 +57,7 @@ products = [
         "unit": "kg",
         "stock_qty": 35,
         "unit_price": 1800,
-        "cost_price": 1500,
+        "stock_price": 63000,
         "low_stock_threshold": 5
     },
     {
@@ -64,7 +66,7 @@ products = [
         "unit": "sachet",
         "stock_qty": 100,
         "unit_price": 200,
-        "cost_price": 150,
+        "stock_price": 20000,
         "low_stock_threshold": 20
     },
     {
@@ -73,7 +75,7 @@ products = [
         "unit": "carton",
         "stock_qty": 15,
         "unit_price": 16000,
-        "cost_price": 14500,
+        "stock_price": 240000,
         "low_stock_threshold": 3
     },
     {
@@ -82,7 +84,7 @@ products = [
         "unit": "sachet",
         "stock_qty": 80,
         "unit_price": 250,
-        "cost_price": 200,
+        "stock_price": 20000,
         "low_stock_threshold": 15
     },
     {
@@ -91,7 +93,7 @@ products = [
         "unit": "tin",
         "stock_qty": 50,
         "unit_price": 1200,
-        "cost_price": 1000,
+        "stock_price": 60000,
         "low_stock_threshold": 10
     },
     {
@@ -100,7 +102,7 @@ products = [
         "unit": "crate",
         "stock_qty": 12,
         "unit_price": 8500,
-        "cost_price": 7500,
+        "stock_price": 102000,
         "low_stock_threshold": 3
     },
     {
@@ -109,7 +111,7 @@ products = [
         "unit": "pack",
         "stock_qty": 25,
         "unit_price": 2500,
-        "cost_price": 2000,
+        "stock_price": 62500,
         "low_stock_threshold": 5
     },
     {
@@ -118,7 +120,7 @@ products = [
         "unit": "crate",
         "stock_qty": 10,
         "unit_price": 6500,
-        "cost_price": 5800,
+        "stock_price": 65000,
         "low_stock_threshold": 3
     },
     {
@@ -127,7 +129,7 @@ products = [
         "unit": "loaf",
         "stock_qty": 20,
         "unit_price": 1800,
-        "cost_price": 1500,
+        "stock_price": 36000,
         "low_stock_threshold": 5
     },
     {
@@ -136,9 +138,10 @@ products = [
         "unit": "carton",
         "stock_qty": 18,
         "unit_price": 14000,
-        "cost_price": 12500,
+        "stock_price": 252000,
         "low_stock_threshold": 4
     }
+
 ]
 
 
